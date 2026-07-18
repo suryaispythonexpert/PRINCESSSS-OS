@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKSHAYA OS 🔮</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&family=Gamja+Flower&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS VARIABLES & PALETTE --- */
+        :root {
+            /* Dark Theme (Original Space Purple Aesthetic) */
+            --bg-deep: #0B1020;
+            --bg-dark: #111827;
+            --bg-card: rgba(30, 41, 59, 0.6);
+            --text-light: #F8FAFC;
+            --text-muted: rgba(248, 250, 252, 0.6);
+            --accent-warm: #F4D9A6;
+            --accent-lavender: #D8B4FE;
+            --accent-coral: #FCA5A5;
+            --window-chrome-bg: rgba(15, 23, 42, 0.4);
+            --notepad-bg: #fff;
+            --notepad-text: #1e293b;
+            
+            --font-head: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-hand: 'Caveat', cursive;
+            --font-korean: 'Gamja Flower', cursive;
+        }
+
+        [data-theme="light"] {
+            /* White Aesthetic (Pastel Bora/Lavender Mode) */
+            --bg-deep: #F3E8FF;
+            --bg-dark: #FAF5FF;
+            --bg-card: rgba(255, 255, 255, 0.75);
+            --text-light: #3B0764;
+            --text-muted: rgba(59, 7, 100, 0.6);
+            --accent-warm: #B87A00;
+            --accent-lavender: #7E22CE;
+            --accent-coral: #EF4444;
+            --window-chrome-bg: rgba(243, 232, 255, 0.8);
+            --notepad-bg: #FAF5FF;
+            --notepad-text: #3B0764;
+        }
+
+        /* --- GLOBAL STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-deep);
+            font-family: var(--font-body);
+            color: var(--text-light);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(25, 35, 50, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-lavender);
+            border-radius: 4px;
+        }
+
+        /* --- BOOT SCREEN --- */
+        #boot-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: monospace;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .boot-container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 18px;
+            border: 1px solid #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #fff;
+            transition: width 0.4s linear;
+        }
+
+        .boot-text {
+            min-height: 24px;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        /* --- BACKGROUND WORKSPACE --- */
+        #desktop-environment {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: radial-gradient(circle at 50% 50%, var(--bg-dark) 0%, var(--bg-deep) 100%);
+            opacity: 0;
+            transition: opacity 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .star-field {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image: 
+                radial-gradient(circle at 20% 30%, var(--accent-lavender) 1px, transparent 1px),
+                radial-gradient(circle at 75% 40%, rgba(255,255,255,0.2) 1px, transparent 1px),
+                radial-gradient(circle at 45% 85%, var(--accent-coral) 1.5px, transparent 1.5px);
+            background-size: 300px 300px;
+        }
+
+        .faint-wallpaper-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: calc(1.5rem + 1.5vw);
+            font-family: var(--font-head);
+            font-weight: 500;
+            color: var(--text-light);
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+            padding: 20px;
+            line-height: 1.4;
+        }
+
+        /* --- AMBIENT CONTROLS (TOP BAR) --- */
+        .ambient-header {
+            width: 100%;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .system-status-group {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            font-weight: 400;
+            background: var(--bg-card);
+            padding: 6px 14px;
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .top-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-switch-btn {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+        .theme-switch-btn:hover {
+            transform: translateY(-1px);
+            background: var(--accent-lavender);
+            color: #fff;
+        }
+
+        .music-player-widget {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--accent-lavender);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+        .music-player-widget:hover {
+            background: var(--accent-lavender);
+            color: #0b1020;
+            transform: translateY(-1px);
+        }
+        .music-note {
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        /* --- ICON GRID --- */
+        .grid-canvas {
+            flex: 1;
+            position: relative;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            grid-template-rows: repeat(auto-fill, minmax(100px, 1fr));
+            grid-auto-flow: column;
+            gap: 20px;
+            z-index: 5;
+            max-height: calc(100vh - 120px);
+        }
+
+        .desktop-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 8px 4px;
+            transition: background 0.2s ease, transform 0.2s ease;
+            width: 90px;
+            height: 95px;
+        }
+
+        .desktop-icon:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.03);
+        }
+
+        .icon-visual {
+            font-size: 28px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        .icon-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: var(--text-light);
+        }
+
+        /* --- APPLICATION WINDOWS --- */
+        .app-window {
+            position: absolute;
+            min-width: 320px;
+            min-height: 240px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 100;
+            opacity: 0;
+            transform: scale(0.92) translateY(10px);
+            transition: opacity 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .app-window.active-window {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .window-chrome {
+            padding: 12px 16px;
+            background: var(--window-chrome-bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            cursor: move;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .control-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .control-dot:hover { opacity: 0.8; }
+        .dot-close { background: #ff5f56; }
+
+        .window-title {
+            font-family: var(--font-head);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+        }
+
+        .window-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-light);
+        }
+
+        /* --- INTERNAL APP STYLES --- */
+        .body-notepad {
+            background: var(--notepad-bg);
+            color: var(--notepad-text);
+            font-family: monospace;
+            padding: 16px;
+            white-space: pre-wrap;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        .body-sticky {
+            background: #fef08a;
+            color: #713f12;
+            font-family: var(--font-hand);
+            font-size: 20px;
+            padding: 24px;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05);
+        }
+        .body-sticky ul {
+            list-style-type: "💜 ";
+            padding-left: 18px;
+        }
+        .body-sticky li {
+            margin-bottom: 12px;
+        }
+
+        .netflix-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .netflix-header {
+            color: #ef4444;
+            font-family: var(--font-head);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .movie-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .movie-details h4 { font-family: var(--font-head); margin-bottom: 4px; color: #fff; }
+        .movie-details p { font-size: 11px; color: rgba(255,255,255,0.6); }
+        .netflix-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .netflix-btn:hover { background: #dc2626; }
+
+        .polaroid-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+        .polaroid-item {
+            width: 150px;
+            height: 190px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .polaroid-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .polaroid-item.flipped .polaroid-inner {
+            transform: rotateY(180deg);
+        }
+        .polaroid-front, .polaroid-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 4px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .polaroid-front {
+            background: #f8fafc;
+            color: #334155;
+        }
+        .polaroid-image-placeholder {
+            flex: 1;
+            background: #e2e8f0;
+            border-radius: 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+        }
+        .polaroid-caption {
+            font-family: var(--font-hand);
+            font-size: 16px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .polaroid-back {
+            background: var(--bg-dark);
+            color: var(--accent-warm);
+            transform: rotateY(180deg);
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+        }
+
+        .goodnight-view {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        .night-sky-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            animation: float-slow 3s infinite ease-in-out;
+        }
+        .goodnight-view p {
+            font-size: 15px;
+            font-style: italic;
+            color: #cbd5e1;
+        }
+
+        .journal-container {
+            font-family: var(--font-hand);
+            font-size: 22px;
+            color: var(--accent-warm);
+        }
+        .journal-entry {
+            margin-bottom: 24px;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 16px;
+        }
+        .journal-date {
+            font-size: 14px;
+            font-family: var(--font-body);
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .thoughts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .thought-bubble {
+            background: rgba(255,255,255,0.05);
+            border-left: 3px solid var(--accent-lavender);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+        }
+
+        .comfort-container {
+            text-align: center;
+            padding: 20px;
+        }
+        .pill-box {
+            border: 2px dashed var(--accent-coral);
+            border-radius: 12px;
+            padding: 24px;
+            background: rgba(252, 165, 165, 0.05);
+        }
+        .comfort-title {
+            font-family: var(--font-head);
+            font-size: 18px;
+            color: var(--accent-coral);
+            margin-bottom: 8px;
+        }
+        .comfort-action-btn {
+            background: var(--accent-coral);
+            color: #0b1020;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .comfort-action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 12px rgba(252, 165, 165, 0.4);
+        }
+
+        .chat-space {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(0,0,0,0.2);
+            padding: 14px;
+            border-radius: 8px;
+            height: 100%;
+            min-height: 180px;
+        }
+        .chat-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .bubble-me {
+            background: #059669;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+            color: #fff;
+        }
+        .bubble-akshu {
+            background: #374151;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            color: #fff;
+        }
+
+        .center-msg-box {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* BTS Magic Shop Banner Widget Inside Windows */
+        .bts-magic-banner {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(216, 180, 254, 0.15);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-lavender);
+            font-family: var(--font-korean), var(--font-body);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* --- IMMERSIVE FOOTER TASKBAR --- */
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            z-index: 9999;
+            transition: background-color 0.5s ease;
+        }
+
+        .start-menu-btn {
+            font-family: var(--font-head);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--accent-lavender);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .start-menu-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .taskbar-apps {
+            display: flex;
+            gap: 14px;
+            background: rgba(255,255,255,0.03);
+            padding: 4px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .taskbar-app-icon {
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .taskbar-app-icon:hover {
+            transform: translateY(-4px) scale(1.1);
+        }
+
+        .system-tray {
+            font-family: var(--font-head);
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-light);
+            background: rgba(255,255,255,0.05);
+            padding: 6px 14px;
+            border-radius: 6px;
+        }
+
+        /* --- SYSTEM ALERTS --- */
+        .system-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .system-modal-backdrop.modal-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .system-alert-window {
+            background: var(--bg-dark);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            color: var(--text-light);
+        }
+        .alert-title {
+            font-family: var(--font-head);
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        .alert-message {
+            font-size: 14px;
+            color: var(--text-light);
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        .alert-actions-layout {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .action-button-element {
+            padding: 8px 20px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        .btn-primary { background: var(--accent-lavender); color: #0b1020; }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-light); }
+
+        /* --- OUTRO SCREEN --- */
+        #outro-curtain-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease;
+            padding: 20px;
+        }
+        #outro-curtain-screen.active-outro {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .outro-card-body {
+            font-family: var(--font-head);
+        }
+        .outro-typing-area {
+            font-size: 24px;
+            line-height: 1.8;
+            min-height: 150px;
+            color: #fff;
+        }
+        .outro-heart {
+            font-size: 40px;
+            color: var(--accent-coral);
+            margin-top: 20px;
+            animation: pulse 1.2s infinite ease-in-out;
+        }
+
+        /* --- HELPER ANIMATIONS --- */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* --- RESPONSIVE MOBILE ADJUSTMENTS --- */
+        @media (max-width: 640px) {
+            .grid-canvas {
+                grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+                grid-template-rows: repeat(auto-fill, minmax(85px, 1fr));
+                gap: 12px;
+                padding: 16px;
+            }
+            .desktop-icon { width: 75px; height: 85px; }
+            .icon-visual { font-size: 24px; }
+            .icon-label { font-size: 10px; }
+            .app-window {
+                width: 90% !important;
+                height: 60% !important;
+                left: 5% !important;
+                top: 15% !important;
+            }
+            .taskbar-apps { display: none; }
+            .faint-wallpaper-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO TARGETS -->
+    <audio id="sys-audio-player" loop src="https://assets.mixkit.co/active_storage/sfx/123/123-100.wav" style="display:none;"></audio>
+
+    <!-- 1. BOOT SCREEN -->
+    <div id="boot-screen">
+        <div class="boot-container">
+            <div class="boot-text" id="boot-status-text">Connecting to host...</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="boot-progress-element"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. DESKTOP SYSTEM ENVIRONMENT -->
+    <div id="desktop-environment">
+        <div class="star-field" id="star-interactive-trigger"></div>
+        <div class="faint-wallpaper-text">"Home isn't a place anymore.<br>It's you."</div>
+
+        <!-- Ambient Top Control Grid -->
+        <header class="ambient-header">
+            <div class="system-status-group">
+                <div class="status-item" title="Network Diagnostics">
+                    <span>📶</span>
+                    <span>Relationship Network (Excellent)</span>
+                </div>
+                <div class="status-item" title="Energy Metrics">
+                    <span>🔋</span>
+                    <span>100% (Powered by Akshaya)</span>
+                </div>
+            </div>
+            
+            <div class="top-right-controls">
+                <!-- Clean Switcher Mode Button -->
+                <button class="theme-switch-btn" id="theme-toggle-btn" onclick="toggleSystemTheme()">
+                    <span>☀️</span> <span id="theme-btn-text">White Aesthetic</span>
+                </button>
+                <div style="position: relative;">
+                    <div class="music-player-widget" id="music-toggle-btn">
+                        <span class="music-note">♫</span>
+                        <span id="music-widget-label">Click to play "Our Place"</span>
+                    </div>
+                    <!-- Hidden Dropdown Spotify Panel Layout Matrix -->
+                    <div id="spotify-dropdown-panel" style="display: none; position: absolute; right: 0; top: 40px; z-index: 1000; background: var(--bg-card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--accent-lavender); border-radius: 12px; padding: 6px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); width: 320px;">
+                        <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/2j5o284BcubafrvWphOJIi?utm_source=generator&theme=0&si=7b6320e930dd4bd5" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Desktop Grid Icons Area -->
+        <main class="grid-canvas" id="desktop-icons-canvas">
+            <!-- Icons programmatically bound here -->
+        </main>
+
+        <!-- Dynamic Applications Window Container Matrix -->
+        <div id="window-layer-space">
+            <!-- Window 1: Notepad Readme -->
+            <div class="app-window" id="win-readme" style="width:450px; height:380px; top:80px; left:50px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-readme')"></div></div>
+                    <span class="window-title">💌 Read Me</span>
+                    <span></span>
+                </div>
+                <div class="window-body body-notepad">Brooooo... FOUR MONTHSSS???? Like excuse meeee.... Whennnn did that even happen yaarrr?? Tbh it genuinely feels like yesterdayyyy weeee were just talking without either of us knowing that somehow... we'd end up becoming this. And now look at us lahhh 😭. Four whole months of laughing at the dumbest things, teasing each other for absolutely no reason, random chiraku moods, overthinking together, fixing things together, writing essays instead of simple apologiesssss and somehowwww mann turning the most ordinaryyyy cllggg days into some of my favouriteeeee memories everrrrr..... Every single dayyyy startedddd feeling different cuzzz i knew somewhere in that clllgggg building mahhhh favouriteeeeee person was thereeeee yaarrrv.....
+
+Lectures weren't just lectures anymoree brooo likeee breaks weren't just breaks anymore, and even walking withhhh youuuuuu to rameshhh became there was alwayssss a tiny chance I'd get to see youa andddd annoy uu, make you roll urr eyessss at me or just spend a few moments togetherrrrr..... And babyyyy... today's little moment where I got to hold you a little closer than usual... AISHHHH 💗💋✨..... Myyyy heartttt literally forgot how to function for a few seconds...... I know it was just a tiny moment but I swear it's gonna stay in my head for a longgg time. Anddd yesssss.... I'm still sorry for randomly tickling you like the menace I am.....
+
+And brooooo... can we PLEASEEEEEE appreciateeee how much we've actually done together alreadyyyy?? We didn't just text every dayyyyy... we literally built our own tiny little world..... K-drama nights became our thing. We'd pause every five minutessss cuzzzzz one of us had something to sayyyyy, made randomm ahh theories that were completely wrong, laugh at random scenes and somehow I'd end up watching your reactions more than the actual drama.... Then came our study sessions... BROOOO THEY'RE SO DAMN UNDERRATED..... Who would've thought sitting quietlyyy on a video call while both of us studied would become one of my favourite parts of the day?? We didn't even have to keep talking...... Just knowing u were there somehow made everything feel lighterrr lahhhh.... And don't even get me started on Hyperbeam....
+
+.BTS playing in the background, both of us trying to lock in, getting distracted every few minutes and then pretending we were studying againnn likeee tss is soo damnn peakk yaarrrrr.... Those momentsssss looked so simple from the outside but to me... they were perfecttttooooo. They reminded me that happinessssss doesn't always have to be loud.... Sometimessss happiness is literally just existing with your favourite personnnn while both you chase your dreams togetherrrr.... Those quiet little moments honestly became some of the biggest memories in my heartuuuu....
+
+The craziest thing about these four months is that nothing ever felt forceddd lahhh... everything just happened so naturallyyy likeee in a flowwww... Somewhereeee between random conversations, sleepy calls, cllgg ki g masti, K-dramas, Hyperbeam study sessions, random lunch break runs, goofy Snapchat filters, inside jokes, comforting each other on bad days and celebrating the good ones... YOUUUU somehowwww became mahhhh favouriteeee part of every single dayyyy without even tryinggg abbaa..... Thank youuuuuuuu for choosingggg meeee every single dayyyy raaaa bangarammm.... Thankkkkk youuuuu for makingggg ordinary days feel excitingggg.... Thankkkk youuuu for givingggg me memoriessss that randomly make me smileeee like a complete idiotttt in the middle of nowhere.... If these four months have already given me this many stories, this many laughs and this many little moments that my heart refuses to forget...
+
+then brooooo I seriously can't wait for everything that's still waiting for ussss abbaa likeee frrr..... More college masti, more K-dramas, more Hyperbeam studyy sessionnsss plssss, more random walks, more "ich gehe", more "bueeeeee bueeeeee", more late-night talks, more tiny moments that accidentally become our favourite memoriesssss..... HAPPYYYYYYY FOURR MONTHSSSSS ONCEEEE AGAINN MAHH CUTEE LILL PRINCESSSSSS 💗🫶🏻💋✨.... And if theseeeee were only the first fourrrr chapters of our storyyyyy... then I already knowwwww the rest are gonna be even more beautifulll mann... I LOVEEE YOUUUUU ENDLESSLLYYY BANGARAMMMM... aanddddd I'd choose this sillyyyyy, chaotic, comforting little lifeeeee with you all over againnn ra bangarammm...
+
+LOVEEEEEEEEE YOUUUUUUU SOOOOOOOO MUCHHHHHHHHHH RAAA PRINCESSSSSSSSSSSS 🫶🏻%💕💓💗✨</div>
+            </div>
+
+            <!-- Window 2: Commitments UI -->
+            <div class="app-window" id="win-promises" style="width:450px; height:380px; top:120px; left:100px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-promises')"></div></div>
+                    <span class="window-title">🤍 Promises</span>
+                    <span></span>
+                </div>
+                <div class="window-body body-notepad" style="background:#fef08a; color:#713f12; font-family:var(--font-hand); font-size:18px;">Ikkk kannaaaaa thattttt life isn't always gonna be sunshine, perfect dates, college mastiiiii and happy memoriesssss..... There'll be daysssss where we'll misunderstanddddd each other anddd alsoo days where one of us is tiredddd, annoyed, overthinkingggg or simplyyyyyy not having the best timeeee..... I can't promiseeeee that we'll never argue or that I'll never make mistakes..... I'll probably mess up here and thereeee..... Butttt what I can promishhhhhhhh is that I'll never stop choosing ussss abbbaaa..... I'll always come back anddd ill always communicate andddd ill alwayssss apologiseeee when I'm wrong and alwayssssss tryyyy mahhh absoluteeeee besttt toooo become a betterrrrr versionnn of myself for both of ussss.... I never want my ego to become bigger than what we have abbaaaa cuzzzzz at the end of the dayyyyyy you're always more important to me tattoo winning an argumentttttt likeeee frrr mann....
+
+And here's another promishhhh naaa bangarammmm... I'll keep making memoriesssss with you for as long as you'll let me.... Moreeee walksss after college, more Hyperbeam study sessions, more K-drama nights, more Starbucks runs naaa plijjjj.... more ugly Snapchat filterssss pleaseeeeeee maa amdddd more handwritten letters more little surprises, more hugssssss, more laughinggggg until our stomachs hurt likee hell anddd more ordinaryyyyy days that somehow become unforgettable cuzzzz they're spent with YOUUUUUUUUU abbbaaa..... I'll keep remindingggg u how loved you areeeeee andddd I'll keep being urrr biggest supporterrrrrr na plijjjjj andddd I'll keep trying every single dayyyyy to give you a relationship that feels safe, peaceful and full of loveeee ammaa bangarammm..... That's the kind of future I want us to keep building together... one tiny memory at a time. 🤍</div>
+            </div>
+
+            <!-- Window 3: Streaming Tracker Container (UPDATED WATCHLIST) -->
+            <div class="app-window" id="win-movies" style="width:420px; height:420px; top:140px; left:200px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-movies')"></div></div>
+                    <span class="window-title">🎬 Movie Nights</span>
+                    <span></span>
+                </div>
+                <div class="window-body" style="background:#141414; color:#fff;">
+                    <div class="netflix-container">
+                        <div class="netflix-header">NETFLIX</div>
+                        <p style="font-size:12px; color:#aaa;">Our Watchlist & Favorites</p>
+                        
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Love Next Door</h4>
+                                <p>Watched together.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'Every moment watching stories with you rewrites my reality entirely.')">▶ Continue</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Tale Of The Nine Tailed</h4>
+                                <p>Your absolute favorite recommendation.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'I\'d watch a thousand lifetimes of fantasy just to look at your expressions.')">▶ View Note</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Ghost Doctor</h4>
+                                <p>Medical chaotic comedy.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'Even if I were a ghost, I\'d still run behind you in college loops like a complete menace.')">▶ Watch Next</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Hotel Del Luna</h4>
+                                <p>Beautiful fantasy aesthetics.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'A thousand years running a hotel, but no scenery is as mesmerizing as your eyes.')">▶ Watch Next</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Bride of Habaek</h4>
+                                <p>God of the Land & Water.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'A literal water god has nothing on the way I am completely drowning in your thoughts.')">▶ Watch Next</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Weightlifting Fairy Kim Bok Joo</h4>
+                                <p>Peak comfort rom-com.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'Do you like Messi? Because I definitely like YOU, my absolute favorite person.')">▶ Watch Next</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Oh My Ghost</h4>
+                                <p>Wholesome supernatural chaos.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'Possessed or not, my system environment is 100% occupied by you.')">▶ Watch Next</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Shooting Stars</h4>
+                                <p>Behind-the-scenes romance.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'You\'re the brightest star in my entire sky, no contest at all.')">▶ Watch Next</button>
+                        </div>
+
+                        <div class="movie-card">
+                            <div class="movie-details">
+                                <h4>Marry My Husband</h4>
+                                <p>Timeline revenge romance.</p>
+                            </div>
+                            <button class="netflix-btn" onclick="triggerAlert('Movie Status', 'I\'d rewrite timelines and override code bugs a million times just to make sure I find you.')">▶ Watch Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Window 4: Full Size Photos Array -->
+            <div class="app-window" id="win-memories" style="width:450px; height:320px; top:100px; left:250px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-memories')"></div></div>
+                    <span class="window-title">📸 Memories</span>
+                    <span></span>
+                </div>
+                <div class="window-body">
+                    <div style="display: flex; flex-direction: column; gap: 15px; width: 100%;">
+                        <img src="https://i.postimg.cc/vHCtfBqf/Whats-App-Image-2026-07-18-at-9-56-05-PM.jpg" style="width: 100%; height: auto; display: block; border-radius: 8px;" alt="Memory Photo 1">
+                        <img src="https://i.postimg.cc/yY2ycdQP/Whats-App-Image-2026-07-18-at-9-56-06-PM.jpg" style="width: 100%; height: auto; display: block; border-radius: 8px;" alt="Memory Photo 2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Window 5: Sleep Space Context -->
+            <div class="app-window" id="win-goodnight" style="width:400px; height:340px; top:200px; left:120px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-goodnight')"></div></div>
+                    <span class="window-title">🌙 Goodnight</span>
+                    <span></span>
+                </div>
+                <div class="window-body" style="background:linear-gradient(to bottom, #0f172a, #1e1b4b); font-family:var(--font-body); font-size:14px; color:#fff; white-space:pre-wrap; padding:16px;">Goooddd nightttttt ammaaa Bangarammmm... 🤍🌙
+
+If you're reading this before sleepinggggg, then first of all... Bellooooooo babyyyyy....I hope todayyyy was kind to you and even if it wasn't I hopeeee u leave all the stress naa plssss, overthinking, tiredness and little worriesssss on this pageeee before u close urrr cutee lill doeeee eyessss.... Youuuu don't have to carry today's weight intooo tomorrowwww kannaa... Just let yourself resttt nannaaaa cuzzzz you've already done enoughhh.... Curl up in your blankettttt, hug your pillowwww (pretend it's me for today) and let urrrrr body and heart rechargeeeee kannnnaaa..... Tomorrowwwww is another brand-new day, and I'll still be here, just as excited to annoy u, listen to urrrr yapp, laugh with youuuu and make another tinyyyyyyy togetherrrr lahhh.... Sleepppp peacefullyyyy knowing that somewhere theressss one idiotttt is smiling cuzzz he gets to call you his.... 
+
+I hope yourrrr dreamssss are filled with all the little things that make youuuu happy likeeee warm sunsetssss, K-dramas, BTS playinnnn softlyyyy in the bg, endlessss laughterrrr, cozy cafés, random college kii g masttiiii, and all the beautiful momentssss we're still goingggg to create togetherrrr..... And if youuuu wake up in the middle of the night or tomorrow morning feeling even a tiny bit better after reading this then this little page has already done its jobbbbb broo likeee lessgoooooo mannn... Sleep well nannaaa..... Dream biggggg , rest properlyyyyy, and remember... no matter how tomorrowwww goes you'll always haveeee someoneeee cheering for u, believing in u lahhh, and lovingggg youuuu a little moreeee every single dayyyyy.... Goooooooddd nighttt ammaaaaa bangarammmm..... I'll see you in another beautiful day of our storyyyyy kannnaaa... 🫶🏻💗🫂✨</div>
+            </div>
+
+            <!-- Window 6: Journal entries -->
+            <div class="app-window" id="win-journal" style="width:450px; height:380px; top:80px; left:180px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-journal')"></div></div>
+                    <span class="window-title">📖 Journal</span>
+                    <span></span>
+                </div>
+                <div class="window-body" style="white-space:pre-wrap; font-family:var(--font-hand); font-size:20px; color:var(--accent-warm); padding:16px;">I don't think you'll ever realiseeee babbyyy likeee how many times you've been the first thoughtttt in my headddd duringgg the most random momentsss of the day.... Sometimessss I'm sitting in classsss pretending to listen whileeee actuallyyyy wonderinggg what you're doing..... likee this isss soo frrrrr...  Sometimessss I'm walking home and suddenlyuyyy somethingggg reminds me of youuuuu..... and beforeeeee I even realise it I'm smiling like a completeeeee bakaaa.... Thereeeee are so manyyy tinyyyy thoughtssss about youuuu that never even make it into our chatsssss cuzzzz they happen sooo damnn quickly abbbaaaa but theyyy stayyy with me anywayyy.... Thisss littleeee journalll is for those moments... the random thoughts, the tiny memoriesssss, the things I noticed about mahhh princesssss.... the littleeee momentsssb that madeeen mahhh dayyyyy and everythinggggg my heartttt wanted to rememberrrr..... Maybeeee theyyyy don't seem like a big deal individually thooo buttt togetheree theyy becameeee suchhh a beautiful part of these four monthssss mann...
+
+If you keep reading through this journal you'll probablyyyy realiseeee one thingggg... somehowwww every pageeee ends up leading back to youuuu raaa..... Someeee entriesss will be funnyyyy, some will be wholesomeeee, some will be completely randommm, and some might justtt beee meee yapping cuzzz I missed youuuu.... Buttt everyy single one is reallll afff.... They're littleeee piecessss of mahh hearttttt thattt I wanted to keep safeeeee insteadddd of forgetting with timeeee.... Soooo whenever youuuu open this folder don't think of it as just words on a screennnn.... Think of it as little moments I wanted to hold onto foreverrrrrr... cuzzz everyyyy memoryyy with u deservesss to be remembered abbbaa.... nooo matterrrr how smalll it seemed at the time..... 🤍✨</div>
+                    <!-- Added subtle Korean magic touch -->
+                    <div class="bts-magic-banner">🔮 소리 질러! (Make some noise!) inside my heart loop.</div>
+                </div>
+            </div>
+
+            <!-- Window 7: System Thoughts Engine -->
+            <div class="app-window" id="win-thoughts" style="width:360px; height:280px; top:220px; left:280px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-thoughts')"></div></div>
+                    <span class="window-title">📁 Random Thoughts</span>
+                    <span></span>
+                </div>
+                <div class="window-body" style="white-space: pre-wrap; font-family: var(--font-body); font-size: 13px;">Dooooo youuuu evennn knowwww how manyyyy random thoughtssss aboutyou popppp into my head every singleee day mommmyyy?? Like... it's actuallyyyy concerninggg at this point... I'll be sitting in class and suddenly think, "whatsss my babbyyy doinnn??." I'll hear a BTS songggg and immediately wonderrrrr if you're listening to it toooo.... I'll see a couplee and js imagine if that can be usss, Bts posterrr, k dramaaa, a sunset, mooon, sunflowersss, literalllyy everythinngg mannn... and somehowwww my brain still manages to connect it back to youuuu abbbaaa..... Half the time I even pick up my phone to text youy then realiseeeee you'veeee probablyyyy heardddd enoughhh of my yapping alreadyyyy... But that's the thing... loving youuuuu hasss madeeee the smallesttt thingss in mahh lifeeeee feel so muchhhh moreee specialll cuzzz almosttt everything somehow reminds me of youuu....
+
+Thisssss folder is basically all those tinyyyy thoughts that would've probably disappearedddd if I never wrote them down ammaa bangarammm.... Some are wholesome, some are completely random, some are so stupid that you'll probably bullyyyy me after reading them.... but everyyy singleeee oneeee came from a real moment where you crossed my mindddd.... And tbhhh that's my favouriteeee partttt abbbaaa..... It remindsss me that youuuu aren't just someone I talk to... you'veee quietlyyy becomeeee parttt of mahh everyday lifeeeee abbbaaa,,,. Soooo if youuuuu ever read something in here and think, "How does this idiot even think of this?" justtttt knowwww it's cuzz mahh brain has somehow made you its favourite tupicccccc.... and I don't think it's planning on changing.. evenn afterr mahh deatthhh.... 💛🌻✨</div>
+            </div>
+
+            <!-- Window 8: Comfort Elements -->
+            <div class="app-window" id="win-comfort" style="width:340px; height:260px; top:130px; left:320px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-comfort')"></div></div>
+                    <span class="window-title">🧸 Comfort</span>
+                    <span></span>
+                </div>
+                <div class="window-body">
+                    <div class="comfort-container">
+                        <div class="pill-box">
+                            <div class="comfort-title">Emergency Hug Dispenser</div>
+                            <p style="font-size:12px; opacity:0.7;">Indication: High stress, low energy levels</p>
+                            <button class="comfort-action-btn" onclick="triggerAlert('System Dispensation', '📦 Virtual Hug successfully loaded into memory cache. You are safe. I am right here.')">Open Box</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Window 9: Secure Chats -->
+            <div class="app-window" id="win-conversations" style="width:360px; height:320px; top:180px; left:80px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-conversations')"></div></div>
+                    <span class="window-title">💬 Conversations</span>
+                    <span></span>
+                </div>
+                <div class="window-body">
+                    <div class="chat-space">
+                        <div class="chat-bubble bubble-me">I miss you.</div>
+                        <div class="chat-bubble bubble-akshu">Dummy. ❤️</div>
+                    </div>
+                    <div class="bts-magic-banner">🌌 You are my Magic Shop. 예쁜 말만 할게요.</div>
+                </div>
+            </div>
+
+            <!-- Window 10: Horizon Coordinates -->
+            <div class="app-window" id="win-future" style="width:450px; height:360px; top:110px; left:360px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-future')"></div></div>
+                    <span class="window-title">🌸 Future</span>
+                    <span></span>
+                </div>
+                <div class="window-body" style="white-space: pre-wrap; font-family: var(--font-body); font-size: 13px; padding: 16px;">Sometimessss I randomly catchhhh myself thinkin about our futureeeee abbbaaa and then I end up smilingggg like a complete idiottttt 😭🤍..... Imagineeee us actually studying for the SAT together, motivating each other broooo on the days we feel like giving up, celebrating every tiny improvement like we just won the World Cup.... stressing over applications, dreaming about getting into a good university and then one dayyyy actually sitting on a flight together thinking, "Bro... we're actually doing thissss shiii." The thought of buildingggg oureee future side by side genuinelyyyy makes me so happyyyy lahhh.... Youuu chasin ur dreammmm of becoming a forensic officer, solving mysteriessss and catching criminalssss like the absolute badassssss you are 😭🤏(YESSSSSS!! CLOCKK THATT SHII!!!) while I'm busyyyy trying to becomeeee e neurosurgeonnn and spending yearssss learning how to helpppuuu ppll... it honestlyyyy soundsssss so unreallll in the best wayyy possibleeeeee... Just imagininggg us workingggg hardddd for ourrr ownn dreamssss while always havinggg each other at the end of every day feels so comforting abbbaaa.. I don't just dreammmm about reaching those goals... I dreamm about reachin them with youuuu standing right besideeee me abbbaa....
+
+But do youuuu know what my favourite part about our future is?!? It isn't just Americaaaa, degrees or jobs.... It's USSSS!!! I hope no matterrrrr whereeee life takes us, we never lose what we have right nowwwwww... plijjjjjjjj naaa... I hope weeee still laughhhh at the dumbest things, still bully each other over the tiniest mistakessss 😭, still have random Hyperbeam study sessionssss, still watch K-dramas together, still go on little café dates, still celebrate everyyyy achievementttt togetherrrr and still become each other's biggest comfortttt after every bad day..... I want us to keep growinggg as people without ever growing apart..... I want us to look backkk yearssss  from now and laugh about these college days, our random Snapchat filters, our Starbucks memories, our endless yappinggg and all the tiny momentssss that slowlyyyy built this beautifulll little story of oursssss.... If life gives us difficult chapters I hope we readddd them together..... If life gives us beautiful chapters I hope weeee celebrateee them togetherrrr.... Because tbhh...? When I think about my future I don't imagine one perfect destination anymoreeee ammmaaa... I just imagine a lifeeee where I keep choosing youuu likeee frrr mannn likeee where we keep chasing our dreams hand in handdd and where every new chapterrrr somehow feels a little like home... simply because you're in it raaa... 🤍✨</div>
+            </div>
+
+            <!-- Window 11: Encrypted Vault Configuration -->
+            <div class="app-window" id="win-hidden" style="width:450px; height:360px; top:250px; left:140px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-hidden')"></div></div>
+                    <span class="window-title">⭐ Hidden Folder</span>
+                    <span></span>
+                </div>
+                <div class="window-body" style="white-space: pre-wrap; font-family: var(--font-body); font-size: 13px; padding: 16px;">Waitttttt... HOWWWW DID YOU EVEN FIND THIS FOLDER MANNN??? 
+
+Nahhhhh I'm actually impressed babbyygurrllll.... Either you'reeee the most curiousssss little princesssss everrrrr or youuuu literallyyy clicked on every singleeeee thinggg until something opened..... But since you're here now... I guess this tiniii tinyyyyy little corner belongs to youuuu ammaaa bangarammmm toooo.... I didn't really knowwwwwhat to put here at firstttt.... I just wanted one place that wasn't planned anddd wasn't organisedddd at alll and wasn't trying to be perfecttt... justttt somewhereee I could leave a little piece of my heart that you'd only find if you kept exploring.... And tbh...? If you've made it all the way here... TANKK YOUUUUU.... Thank youuuu for taking your time likeeee for reading everything instead of rushing through it ammaaaa and for making every tiny bit of effort I put into this website feel worth it....
+
+Since this is the hidden folder... I'll leave you with one tiny secret..... Out of everything I've made for you here mahhh favourite part was never the animations orr the buttons or the design...... It was imagining youuuuu smilinggg while reading ittt.... Every paragraphhhh I wrote, every folder I createdddd and every littleeeee detail I addedddd had onlyyyyy one person in mind... YOUUUU.... So congratulationssssss, forensiccc officerrrr..... youuuuuu officially found the hidden pageeee mannn.... As your rewardddd here's one thing I don't think I'll ever get tired of saying... thankkkk youuuuu forrrr walkingggg into mahhh lifeeee and somehowwww makin it brighterrrr withouttt even trying..... If there were a hundredddd more hidden folderssss every singleeee one of them would still somehow lead back to youuuu ammaaaa.... 🤍🫂✨</div>
+            </div>
+
+            <!-- Window 12: Overthinking Trash Box -->
+            <div class="app-window" id="win-recycle" style="width:340px; height:240px; top:260px; left:220px;">
+                <div class="window-chrome">
+                    <div class="window-controls"><div class="control-dot dot-close" onclick="closeAppWindow('win-recycle')"></div></div>
+                    <span class="window-title">🗑️ Overthinking</span>
+                    <span></span>
+                </div>
+                <div class="window-body">
+                    <div class="center-msg-box">
+                        <div style="font-size:32px; margin-bottom:10px;">🗑️</div>
+                        <p style="font-weight:600; color:var(--accent-coral);">Data Corrupted & Deleted.</p>
+                        <p style="font-size:12px; opacity:0.6; margin-top:4px;">No longer accepted inside this environment. Gone. 😭😭😭</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. RESTORED IMMERSIVE TASKBAR -->
+        <footer class="taskbar">
+            <button class="start-menu-btn" onclick="triggerShutDownWorkflow()">
+                <span>⚙️</span>
+                <span>Shut Down</span>
+            </button>
+
+            <div class="taskbar-apps">
+                <span class="taskbar-app-icon" onclick="openAppWindow('win-readme')" title="Readme">💌</span>
+                <span class="taskbar-app-icon" onclick="openAppWindow('win-memories')" title="Memories">📸</span>
+                <span class="taskbar-app-icon" onclick="openAppWindow('win-thoughts')" title="Thoughts">📁</span>
+                <span class="taskbar-app-icon" onclick="openAppWindow('win-conversations')" title="Communications">💬</span>
+            </div>
+
+            <div class="system-tray" id="realtime-clock-element" onclick="triggerAlert('Temporal Log', 'Every second logged alongside your life processes confirms my universe worth.')">
+                00:00:00 PM
+            </div>
+        </footer>
+    </div>
+
+    <!-- 4. MODAL DIALOGS -->
+    <div class="system-modal-backdrop" id="system-alert-modal">
+        <div class="system-alert-window">
+            <div class="alert-title" id="alert-window-title">System Alert</div>
+            <div class="alert-message" id="alert-window-body">Diagnostic alert content here.</div>
+            <div class="alert-actions-layout" id="alert-window-actions">
+                <button class="action-button-element btn-primary" onclick="closeAlertModal()">Acknowledge</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. OUTRO CURTAIN -->
+    <div id="outro-curtain-screen">
+        <div class="outro-card-body">
+            <div class="outro-typing-area" id="outro-typing-target"></div>
+            <div class="outro-heart">❤️</div>
+        </div>
+    </div>
+
+    <!-- RUNTIME LOGIC -->
+    <script>
+        const appIconsConfig = [
+            { id: 'win-readme', label: 'Read Me', icon: '💌' },
+            { id: 'win-promises', label: 'Promises', icon: '🎀' },
+            { id: 'win-conversations', label: 'Conversations', icon: '💬' },
+            { id: 'win-memories', label: 'Memories', icon: '📸' },
+            { id: 'win-thoughts', label: 'Random Thoughts', icon: '📁' },
+            { id: 'win-future', label: 'Future', icon: '🌸' },
+            { id: 'win-movies', label: 'Movie Nights', icon: '🎬' },
+            { id: 'win-comfort', label: 'Comfort', icon: '🧸' },
+            { id: 'win-hidden', label: 'Hidden Folder', icon: '⭐' },
+            { id: 'win-goodnight', label: 'Goodnight', icon: '🌙' },
+            { id: 'win-journal', label: 'Journal', icon: '📖' },
+            { id: 'win-recycle', label: 'Overthinking', icon: '🗑️' }
+        ];
+
+        let accessedWindowsTracker = new Set();
+        const totalAppCount = appIconsConfig.length;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeDesktopIconsGrid();
+            runSystemDiagnosticBoot();
+            initializeClockRuntime();
+            bindWindowDragListeners();
+            bindKonamiCodeSequence();
+            bindSecretMoonDoubleClicks();
+        });
+
+        function initializeDesktopIconsGrid() {
+            const canvas = document.getElementById('desktop-icons-canvas');
+            appIconsConfig.forEach(cfg => {
+                const item = document.createElement('div');
+                item.className = 'desktop-icon';
+                item.setAttribute('onclick', `openAppWindow('${cfg.id}')`);
+                item.innerHTML = `
+                    <div class="icon-visual">${cfg.icon}</div>
+                    <div class="icon-label">${cfg.label}</div>
+                `;
+                canvas.appendChild(item);
+            });
+        }
+
+        function toggleSystemTheme() {
+            const body = document.documentElement;
+            const currentTheme = body.getAttribute("data-theme");
+            const btnText = document.getElementById("theme-btn-text");
+            const btnIcon = document.querySelector(".theme-switch-btn span");
+
+            if (currentTheme === "light") {
+                body.removeAttribute("data-theme");
+                btnText.innerText = "White Aesthetic";
+                btnIcon.innerText = "☀️";
+            } else {
+                body.setAttribute("data-theme", "light");
+                btnText.innerText = "Dark Mode";
+                btnIcon.innerText = "🌙";
+            }
+        }
+
+        function runSystemDiagnosticBoot() {
+            const phrases = [
+                "Booting structural modules...",
+                "Loading neural databases...",
+                "Loading memories matrix...",
+                "Loading comfort arrays...",
+                "Loading home safe coordinates...",
+                "Finding Akshaya location parameters...",
+                "Connection Success.",
+                "Welcome Back, Akshaya."
+            ];
+            
+            let currentLine = 0;
+            const textElement = document.getElementById('boot-status-text');
+            const fillElement = document.getElementById('boot-progress-element');
+            
+            function stepDiagnostic() {
+                if(currentLine < phrases.length) {
+                    textElement.innerText = phrases[currentLine];
+                    let completionRatio = ((currentLine + 1) / phrases.length) * 100;
+                    fillElement.style.width = `${completionRatio}%`;
+                    currentLine++;
+                    setTimeout(stepDiagnostic, 400);
+                } else {
+                    setTimeout(() => {
+                        document.getElementById('boot-screen').style.display = 'none';
+                        const desktop = document.getElementById('desktop-environment');
+                        desktop.style.opacity = '1';
+                    }, 500);
+                }
+            }
+            stepDiagnostic();
+        }
+
+        function initializeClockRuntime() {
+            const clockEl = document.getElementById('realtime-clock-element');
+            setInterval(() => {
+                const now = new Date();
+                clockEl.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }, 1000);
+        }
+
+        let activeZIndex = 200;
+        function bindWindowDragListeners() {
+            const windows = document.querySelectorAll('.app-window');
+            windows.forEach(win => {
+                const header = win.querySelector('.window-chrome');
+                
+                win.addEventListener('mousedown', () => {
+                    activeZIndex++;
+                    win.style.zIndex = activeZIndex;
+                });
+
+                let displacementX = 0, displacementY = 0, initialX = 0, initialY = 0;
+
+                header.onmousedown = (e) => {
+                    e = e || window.event;
+                    if(e.target.classList.contains('control-dot')) return;
+                    e.preventDefault();
+                    initialX = e.clientX;
+                    initialY = e.clientY;
+                    document.onmouseup = stopDragElement;
+                    document.onmousemove = dragElementRunner;
+                };
+
+                function dragElementRunner(e) {
+                    e = e || window.event;
+                    e.preventDefault();
+                    displacementX = initialX - e.clientX;
+                    displacementY = initialY - e.clientY;
+                    initialX = e.clientX;
+                    initialY = e.clientY;
+                    win.style.top = (win.offsetTop - displacementY) + "px";
+                    win.style.left = (win.offsetLeft - displacementX) + "px";
+                }
+
+                function stopDragElement() {
+                    document.onmouseup = null;
+                    document.onmousemove = null;
+                }
+            });
+        }
+
+        function openAppWindow(id) {
+            const targetWindow = document.getElementById(id);
+            if(targetWindow) {
+                activeZIndex++;
+                targetWindow.style.zIndex = activeZIndex;
+                targetWindow.classList.add('active-window');
+                
+                accessedWindowsTracker.add(id);
+                // Automatic check removed so the black curtain screen won't take over your layout anymore.
+            }
+        }
+
+        function closeAppWindow(id) {
+            const targetWindow = document.getElementById(id);
+            if(targetWindow) {
+                targetWindow.classList.remove('active-window');
+            }
+        }
+
+        function triggerAlert(title, message) {
+            document.getElementById('alert-window-title').innerText = title;
+            document.getElementById('alert-window-body').innerText = message;
+            
+            const actionContainer = document.getElementById('alert-window-actions');
+            actionContainer.innerHTML = `<button class="action-button-element btn-primary" onclick="closeAlertModal()">Close Window</button>`;
+            
+            document.getElementById('system-alert-modal').classList.add('modal-visible');
+        }
+
+        function triggerCustomAlertWithActions(title, message, actionsArray) {
+            document.getElementById('alert-window-title').innerText = title;
+            document.getElementById('alert-window-body').innerText = message;
+            
+            const actionContainer = document.getElementById('alert-window-actions');
+            actionContainer.innerHTML = '';
+            
+            actionsArray.forEach(act => {
+                const btn = document.createElement('button');
+                btn.className = `action-button-element ${act.class}`;
+                btn.innerText = act.label;
+                btn.onclick = act.callback;
+                actionContainer.appendChild(btn);
+            });
+            
+            document.getElementById('system-alert-modal').classList.add('modal-visible');
+        }
+
+        function closeAlertModal() {
+            document.getElementById('system-alert-modal').classList.remove('modal-visible');
+        }
+
+        // Updated event listener to toggle Spotify playlist element view context
+        document.getElementById('music-toggle-btn').addEventListener('click', () => {
+            const spotifyPanel = document.getElementById('spotify-dropdown-panel');
+            const label = document.getElementById('music-widget-label');
+            
+            if (spotifyPanel.style.display === 'none') {
+                spotifyPanel.style.display = 'block';
+                label.innerText = "Close Playlist";
+            } else {
+                spotifyPanel.style.display = 'none';
+                label.innerText = 'Playing "Our Place"';
+            }
+        });
+
+        function verifySystemOutroConditions() {
+            if(accessedWindowsTracker.size >= totalAppCount) {
+                setTimeout(runFinalOutroSequence, 2000);
+            }
+        }
+
+        function triggerShutDownWorkflow() {
+            triggerCustomAlertWithActions(
+                'Power Core Diagnostics', 
+                'Are you sure you want to stop processing love parameters? I wasn\'t done loving you.',
+                [
+                    { label: 'Stay', class: 'btn-primary', callback: closeAlertModal },
+                    { label: 'Stay Anyway', class: 'btn-secondary', callback: closeAlertModal }
+                ]
+            );
+        }
+
+        function runFinalOutroSequence() {
+            const environmentalContainer = document.getElementById('desktop-environment');
+            environmentalContainer.style.opacity = '0';
+            
+            setTimeout(() => {
+                environmentalContainer.style.display = 'none';
+                const outroScreen = document.getElementById('outro-curtain-screen');
+                outroScreen.classList.add('active-outro');
+                
+                runOutroTypingSimulation();
+            }, 2000);
+        }
+
+        function runOutroTypingSimulation() {
+            const lines = [
+                "Thank you for exploring my heart...",
+                "Happy 4 Months.",
+                "♡",
+                "- Aditya"
+            ];
+            
+            const target = document.getElementById('outro-typing-target');
+            let workingLineIndex = 0;
+            let workingCharIndex = 0;
+            
+            function typeCharacter() {
+                if(workingLineIndex < lines.length) {
+                    if(workingCharIndex < lines[workingLineIndex].length) {
+                        target.innerHTML += lines[workingLineIndex].charAt(workingCharIndex);
+                        workingCharIndex++;
+                        setTimeout(typeCharacter, 80);
+                    } else {
+                        target.innerHTML += "<br>";
+                        workingLineIndex++;
+                        workingCharIndex = 0;
+                        setTimeout(typeCharacter, 600);
+                    }
+                }
+            }
+            typeCharacter();
+        }
+
+        function bindKonamiCodeSequence() {
+            const pattern = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+            let currentOffset = 0;
+            
+            document.addEventListener('keydown', (e) => {
+                if(e.key === pattern[currentOffset]) {
+                    currentOffset++;
+                    if(currentOffset === pattern.length) {
+                        currentOffset = 0;
+                        triggerAlert('Core Encryption Override', 'I love you. Forever.');
+                    }
+                } else {
+                    currentOffset = 0;
+                }
+            });
+        }
+
+        function bindSecretMoonDoubleClicks() {
+            const moonElement = document.getElementById('star-interactive-trigger');
+            moonElement.addEventListener('dblclick', () => {
+                triggerAlert('System Manifestation', 'Thank you for choosing me every single day.');
+            });
+        }
+    </script>
+</body>
+</html>
